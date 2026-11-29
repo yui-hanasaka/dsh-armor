@@ -102,7 +102,7 @@ if (dirty === '') {
 
 if (wantGh && !url) {
   const gh = (argv) => sh('gh', argv, { capture: false })
-  const created = spawnSync('gh', ['repo', 'create', 'dsh-armor-private', '--private', '--source', '.', '--remote', 'origin', '--push'], {
+  const created = spawnSync('gh', ['repo', 'create', 'dsh-armor', '--private', '--source', '.', '--remote', 'origin', '--push'], {
     cwd: ROOT,
     stdio: 'inherit',
     shell: process.platform === 'win32',

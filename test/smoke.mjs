@@ -75,7 +75,8 @@ assert.equal(sectionText({ id: 'session-other', header: {} }).length > 1000, tru
 run(root, ' reset')
 assert.ok(sectionText(root).length > 1000)
 
-// 7) default off：未做选择的会话默认关
+// 7) default off：显式 on 的会话仍开，没做过选择的会话默认关
+run(root, ' on')
 const defaultOff = run(root, ' default off')
 assert.equal(defaultOff.kind, 'success')
 assert.equal(sectionText({ id: 'session-fresh', header: {} }), '', 'default off 后新会话应为关')

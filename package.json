@@ -45,5 +45,13 @@
   "scripts": {
     "test": "node test/smoke.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yui-hanasaka/dsh-armor.git"
+  },
+  "homepage": "https://github.com/yui-hanasaka/dsh-armor#readme",
+  "bugs": {
+    "url": "https://github.com/yui-hanasaka/dsh-armor/issues"
+  }
 }

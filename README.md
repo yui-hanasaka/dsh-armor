@@ -93,17 +93,19 @@ node D:\dsh\plugins\dsh-armor\test\smoke.mjs
 
 ## 远端私有仓库
 
-仓库骨架已就绪（`.gitignore` / `LICENSE` / `CHANGELOG.md` / `MAINTENANCE.md`），推送只要一条命令：
+私有仓库：<https://github.com/yui-hanasaka/dsh-armor>（PRIVATE，分支 `main`）。
+
+仓库里带了 `.gitignore` / `.gitattributes` / `LICENSE` / `CHANGELOG.md` / `MAINTENANCE.md`，日常改动：
 
 ```bat
-:: 先在 GitHub / Gitee 网页上建一个 Private 仓库（不要勾 README / .gitignore / license）
-node publish.mjs https://github.com/<you>/dsh-armor-private.git
-:: 之后每次改动
-node publish.mjs
+node publish.mjs        :: 提交 + 推送（远端已记在 origin）
 ```
 
-或者双击 `publish.cmd`（等价，会把远端地址记到 `.remote-url`，已 gitignore）。
-有 GitHub CLI 并已 `gh auth login` 时，`node publish.mjs --gh` 会直接建私有库并推送。
+换机器或新克隆后，用 GitHub CLI 直接建库并推：
+
+```bat
+node publish.mjs --gh
+```
 
 跟着 DSH 版本维护的清单在 [MAINTENANCE.md](MAINTENANCE.md)，变更记录在 [CHANGELOG.md](CHANGELOG.md)。
 
