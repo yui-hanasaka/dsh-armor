@@ -1,0 +1,18 @@
+# 运行时/本机产物
+node_modules/
+*.log
+*.tmp
+state.json
+
+# 本机安装器的备份
+*.bak-dsh-armor-*
+
+# 发布用的远端地址（每台机器自己填，别进仓库）
+.remote-url
+.env
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

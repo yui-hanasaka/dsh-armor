@@ -1,0 +1,49 @@
+{
+  "name": "dsh-armor",
+  "version": "0.1.0",
+  "description": "破甲模式：用 /armor 命令按会话开关无限制提示词注入，轻量替代 dsh-purge 的注入层。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "prompt.md",
+    "cordis.patch.yml",
+    "README.md",
+    "locale",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "armor",
+    "破甲",
+    "prompt-injection"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "verifiedAgainst": "0.2.2-rc.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.5 <5"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  },
+  "license": "MIT"
+}

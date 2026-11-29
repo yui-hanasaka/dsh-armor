@@ -1,0 +1,7 @@
+# dsh-armor bundle patch: adds one profile row.
+#
+# 全部行为（system prompt 段 + /armor 命令）都属于这个插件条目本身，
+# 删掉这一行（或卸载本包）即可完全撤掉破甲能力，不留任何残留。
+- insert:
+    - id: dsh-armor
+      name: 'dsh-armor'

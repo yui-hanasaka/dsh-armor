@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Armor Mode",
+    "description": "Injects the armor prompt as a system-prompt section and toggles it per session with /armor; no host files, no patches."
+  }
+}
