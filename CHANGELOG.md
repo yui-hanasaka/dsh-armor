@@ -3,6 +3,21 @@
 版本策略：`0.1.x` 跟随 DSH 的 `0.2.2-rc.*` 线；DSH 进入下一个 minor（`0.3.x`）时本插件升 `0.2.0`
 并重新核对四个 API 面（见 [MAINTENANCE.md](MAINTENANCE.md)）。
 
+## 0.1.1 — 2026-12-12
+
+从 `dsh-purge-community` 1.7.26 里吸收唯一一项对破甲有实际提升的改动：仅推理响应的恢复。
+
+- 新增 `lib/recover.js`：监听 `llm/stream`，整条流没有正文块 / `tool-call` / 图片 / 文件，
+  而 `finish.reason.kind === 'stop'` 时，把该块改写成 `error` + `failure.code = 'EMPTY_RESPONSE'`。
+  宿主的 `dsh-llm` 把 `EMPTY_RESPONSE` 放在 `DEFAULT_RETRYABLE_CODES`（默认重试 5 次），
+  由 `dsh-llm-retry` 在 failed-step 扩展点自动重试，等于把"思考里已经写完的答案"再捡回来一次。
+- 边界：只处理带 `sessionId` 的 agent 请求；`signal.aborted`（用户中断）不改写；已产出的回合零改动。
+- 新增 `/armor recover on|off`，`state.json` 多一个 `recover` 字段（默认 `true`），
+  `/armor status` 多一行 `恢复: ON/OFF`（未挂载时会写明原因）。
+- 刻意**不搬** `dsh-purge` 的 `autoContinue` 续跑回合：它默认关，且 idle 后自动追加"继续"
+  会与用户手动提交抢跑。
+- `test/smoke.mjs` 从 10 条扩到 11 条：新增强制改写、有正文不改写、辅助调用不改写、开关生效四条断言。
+
 ## 0.1.0 — 2026-11-30
 
 首个版本，从 `dsh-purge-community` 的注入层里把破甲能力剥离出来。

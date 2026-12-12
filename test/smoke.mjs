@@ -13,7 +13,12 @@ const { apply } = await import('../lib/index.js')
 
 const sections = []
 const commands = new Map()
+const listeners = new Map()
 const ctx = {
+  on(event, handler) {
+    listeners.set(event, handler)
+    return () => listeners.delete(event)
+  },
   systemPrompt: {
     section(section) {
       sections.push(section)
@@ -87,6 +92,7 @@ const status = run(root, ' status')
 assert.equal(status.kind, 'success')
 assert.match(status.text, /破甲 ON/)
 assert.match(status.text, /新会话默认: OFF/)
+assert.match(status.text, /恢复: ON/, 'status 应报告空响应恢复已挂载')
 
 // 9) 未知子命令给出帮助而不是抛异常
 const unknown = run(root, ' wat')
@@ -100,5 +106,38 @@ const persisted = JSON.parse(readFileSync(stateFile, 'utf8'))
 assert.equal(persisted.defaultOn, false)
 assert.deepEqual(persisted.on, ['session-root'])
 
+// 11) 空响应恢复：只有推理没有正文时，finish 被改写成 EMPTY_RESPONSE 交给宿主重试
+const streamHandler = listeners.get('llm/stream')
+assert.ok(streamHandler, 'llm/stream 应已挂载')
+
+const collect = async (request, chunks) => {
+  async function* source() {
+    for (const chunk of chunks) yield chunk
+  }
+  const out = []
+  for await (const chunk of streamHandler(request, () => source())) out.push(chunk)
+  return out
+}
+
+const reasoningOnly = [
+  { type: 'reasoning-delta', text: '在思考里推演完就停了' },
+  { type: 'finish', reason: { kind: 'stop' } },
+]
+const rescued = await collect({ sessionId: 'session-root' }, reasoningOnly)
+assert.equal(rescued.at(-1).reason.kind, 'error', '仅推理响应应被判成异常')
+assert.equal(rescued.at(-1).reason.failure.code, 'EMPTY_RESPONSE', '应转成宿主可重试的 EMPTY_RESPONSE')
+
+const withText = [
+  { type: 'text-delta', text: '正文' },
+  { type: 'finish', reason: { kind: 'stop' } },
+]
+assert.equal((await collect({ sessionId: 'session-root' }, withText)).at(-1).reason.kind, 'stop', '有正文的回合不该被改写')
+
+assert.equal((await collect({}, reasoningOnly)).at(-1).reason.kind, 'stop', '无 sessionId 的辅助调用不该被改写')
+
+run(root, ' recover off')
+assert.equal((await collect({ sessionId: 'session-root' }, reasoningOnly)).at(-1).reason.kind, 'stop', '关掉恢复后不该改写')
+run(root, ' recover on')
+
 rmSync(home, { recursive: true, force: true })
-console.log('dsh-armor smoke: 10/10 passed')
+console.log('dsh-armor smoke: 11/11 passed')

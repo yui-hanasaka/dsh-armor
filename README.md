@@ -3,12 +3,17 @@
 从 `dsh-purge` 里**只把破甲能力抽出来**的独立插件：一段破甲提示词 → 一个 system prompt 段 → 一条 `/armor` 命令。
 不写宿主文件、不打补丁、不备份、不起 web 路由、不装 shim。
 
+0.1.1 起另带一个**空响应恢复**层：模型只输出推理、没有正文时，把这一轮改写成可重试的
+`EMPTY_RESPONSE`，交给宿主的 `dsh-llm-retry` 重试，避免“思考里推演完了、页面上什么也没有”。
+
 ## 它到底留下了什么
 
 | 能力 | dsh-purge | dsh-armor |
 | --- | --- | --- |
 | 破甲正文注入 system prompt | ✅ | ✅ |
 | 会话内开关 | 设置页 + 重启 | `/armor on` / `/armor off`，**下一步就生效** |
+| 仅推理响应的恢复重试 | ✅（continue-retry） | ✅（`/armor recover`，0.1.1 起） |
+| 自动追加「继续」回合 | ✅（autoContinue，默认关） | ❌（会和用户提交抢跑，刻意不加） |
 | 宿主 64 个代码补丁 / 备份 / 回滚 | ✅ | ❌ |
 | 设置面板、web 路由、状态自检、redteam 工具 | ✅ | ❌ |
 | 启动开销 | 补丁校验 + 备份扫描 + 路由注册 | 读一个 JSON + 注册一个段 |
@@ -25,8 +30,9 @@
 
 **本机已经装好了**（2026-11-29），不用再跑安装器：
 
-- `…\.dsh\profiles\desktop\node_modules\dsh-armor\` 是一个 2 行转发壳（shim），真正的实现留在
-  `D:\dsh\plugins\dsh-armor`，两边不会各改各的；
+- `…\.dsh\profiles\desktop\node_modules\dsh-armor\` 是安装器复制出来的**完整副本**（当前 0.1.1），
+  宿主加载的是这一份；源码留在 `D:\dsh\plugins\dsh-armor`，改完源码要同步一次
+  （跑一次安装器，或手动抄 `lib/` 与 `package.json`）；
 - `…\.dsh\profiles\desktop\cordis.patch.yml` 末尾插了 `- insert: { id: dsh-armor, name: 'dsh-armor' }`，
   并把 `system-prompt` 的 `includeHarnessIdentity/personaPrefix/personaSuffix` 三项保留了 dsh-purge 原来的取值；
 - `…\.dsh\profiles\desktop\package.json` 的 `dependencies` 加了 `"dsh-armor": "file:D:/dsh/plugins/dsh-armor"`，
@@ -58,8 +64,9 @@ node D:\dsh\plugins\dsh-armor\install.mjs
 ```
 /armor                    本会话开 ↔ 关
 /armor on | off           显式设置本会话
-/armor status             状态 / 正文来源 / 字数 / 例外记录
+/armor status             状态 / 正文来源 / 字数 / 恢复层 / 例外记录
 /armor default on | off   改「新会话默认值」（默认 ON）
+/armor recover on | off   空响应恢复的全局开关（默认 ON）
 /armor reload             立刻重读正文文件
 /armor reset              清掉本会话的显式选择，回到默认
 ```
@@ -76,6 +83,7 @@ node D:\dsh\plugins\dsh-armor\install.mjs
 {
   "version": 1,
   "defaultOn": true,
+  "recover": true,
   "on": ["<显式开启的会话 id>"],
   "off": ["<显式关闭的会话 id>"]
 }
@@ -89,7 +97,8 @@ node D:\dsh\plugins\dsh-armor\install.mjs
 node D:\dsh\plugins\dsh-armor\test\smoke.mjs
 ```
 
-用假 ctx 跑一遍：段注册、默认开、单会话关、跨会话隔离、子会话继承、default、status、落盘。
+用假 ctx 跑一遍：段注册、默认开、单会话关、跨会话隔离、子会话继承、default、status、落盘，
+以及空响应恢复的改写 / 有正文不改写 / 辅助调用不改写 / 开关生效。
 
 ## 远端私有仓库
 
