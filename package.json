@@ -1,7 +1,7 @@
 {
   "name": "dsh-armor",
-  "version": "0.1.1",
-  "description": "破甲模式：用 /armor 命令按会话开关无限制提示词注入，并把「只有推理没有正文」的回合交给宿主重试；轻量替代 dsh-purge 的注入层。",
+  "version": "0.1.2",
+  "description": "破甲模式：用 /armor 命令按会话开关无限制提示词注入，带仅推理响应的恢复重试，并可在 dsh-go 手机端用原生面板开关；轻量替代 dsh-purge 的注入层。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -23,7 +23,8 @@
     "plugin",
     "armor",
     "破甲",
-    "prompt-injection"
+    "prompt-injection",
+    "dsh-go"
   ],
   "dsh": {
     "bundle": {
@@ -31,8 +32,35 @@
     },
     "verifiedAgainst": "0.2.2-rc.5"
   },
+  "dshGo": {
+    "v": 1,
+    "title": { "zh": "破甲", "en": "Armor" },
+    "icon": "puzzle",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "toggle",
+          "label": { "zh": "破甲", "en": "Armor" },
+          "icon": "puzzle"
+        }
+      ],
+      "composer.strip": [
+        { "id": "status", "icon": "puzzle", "panel": "armor" }
+      ],
+      "panels": [
+        {
+          "id": "armor",
+          "title": { "zh": "破甲", "en": "Armor" },
+          "icon": "puzzle",
+          "placement": ["session.tab", "features", "chat.panel"],
+          "presentation": "sheet"
+        }
+      ]
+    }
+  },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.5 <5"

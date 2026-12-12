@@ -6,6 +6,10 @@
 0.1.1 起另带一个**空响应恢复**层：模型只输出推理、没有正文时，把这一轮改写成可重试的
 `EMPTY_RESPONSE`，交给宿主的 `dsh-llm-retry` 重试，避免“思考里推演完了、页面上什么也没有”。
 
+0.1.2 起把 **dsh-go 原生界面**并进同一个包：装了 dsh-go 桥接的手机本机引擎上，输入框上方会多出
+「破甲」胶囊和 `破甲 ON/OFF` 状态条，对话详情「插件」/ 全部功能 / 聊天页弹层里还有一块面板；
+桌面与网页 DSH 不加载这一层。手机只装这一个包就能用，与电脑上的实例互不相干。
+
 ## 它到底留下了什么
 
 | 能力 | dsh-purge | dsh-armor |
@@ -13,6 +17,7 @@
 | 破甲正文注入 system prompt | ✅ | ✅ |
 | 会话内开关 | 设置页 + 重启 | `/armor on` / `/armor off`，**下一步就生效** |
 | 仅推理响应的恢复重试 | ✅（continue-retry） | ✅（`/armor recover`，0.1.1 起） |
+| dsh-go 手机端原生面板 / 胶囊 / 状态条 | ✅（本机引擎） | ✅（0.1.2 起内置） |
 | 自动追加「继续」回合 | ✅（autoContinue，默认关） | ❌（会和用户提交抢跑，刻意不加） |
 | 宿主 64 个代码补丁 / 备份 / 回滚 | ✅ | ❌ |
 | 设置面板、web 路由、状态自检、redteam 工具 | ✅ | ❌ |
@@ -30,7 +35,7 @@
 
 **本机已经装好了**（2026-11-29），不用再跑安装器：
 
-- `…\.dsh\profiles\desktop\node_modules\dsh-armor\` 是安装器复制出来的**完整副本**（当前 0.1.1），
+- `…\.dsh\profiles\desktop\node_modules\dsh-armor\` 是安装器复制出来的**完整副本**（当前 0.1.2），
   宿主加载的是这一份；源码留在 `D:\dsh\plugins\dsh-armor`，改完源码要同步一次
   （跑一次安装器，或手动抄 `lib/` 与 `package.json`）；
 - `…\.dsh\profiles\desktop\cordis.patch.yml` 末尾插了 `- insert: { id: dsh-armor, name: 'dsh-armor' }`，
@@ -58,6 +63,30 @@ node D:\dsh\plugins\dsh-armor\install.mjs
 
 > 注意：`dsh-purge` 之前已经打进宿主文件的 64 个补丁**保持原样**。那些是宿主层的现状，
 > 与「加载哪个插件」无关；本插件不碰它们，也不依赖它们。
+
+### 手机（dsh-go 本机引擎）独立安装
+
+dsh-go 的本机引擎是**独立的 DSH 实例**（App 里自带 Linux + Node + DSH，profile 是 `web`），
+跟电脑、SSH 主机没有任何关系。只装这一个包就有破甲 + 原生界面，正文用随包的 `prompt.md` 兜底：
+
+```sh
+# 在 App 的「终端」里执行（家目录是 /root）
+git clone https://github.com/yui-hanasaka/dsh-armor.git /root/.dsh/dsh-go/plugins/dsh-armor
+dsh plugin --profile web add /root/.dsh/dsh-go/plugins/dsh-armor
+```
+
+装完即生效（改了 `lib/` 里的代码才需要重启 App 的「引擎」页）。App 里会多出：
+
+- 输入框上方「破甲」胶囊：点一下切换本会话；
+- 状态条 `破甲 ON` / `破甲 OFF`：点开面板；
+- 面板（对话详情·插件 / 全部功能 / 聊天页插件弹层）：本会话状态、新会话默认、响应恢复、
+  正文来源、字数、例外会话，下面两个按钮直接改状态、立即生效（不经命令）。
+
+边界：
+
+- 原生界面只在装了 dsh-go 桥接的主机（本机引擎）出现；纯网页 DSH、SSH 主机、中转主机看不到，
+  但插件照常加载、破甲照常工作，用 `/armor` 命令开关即可。
+- 手机上的状态文件是它自己的 `/root/.dsh/dsh-armor/state.json`，与电脑的 `state.json` 互不影响。
 
 ## 命令
 
@@ -98,7 +127,8 @@ node D:\dsh\plugins\dsh-armor\test\smoke.mjs
 ```
 
 用假 ctx 跑一遍：段注册、默认开、单会话关、跨会话隔离、子会话继承、default、status、落盘，
-以及空响应恢复的改写 / 有正文不改写 / 辅助调用不改写 / 开关生效。
+空响应恢复的改写 / 有正文不改写 / 辅助调用不改写 / 开关生效，以及 dsh-go 层
+（面板数据、状态条文案、胶囊切换直接改内存并落盘、响应恢复按钮、无当前对话时的提示）。
 
 ## 远端私有仓库
 
